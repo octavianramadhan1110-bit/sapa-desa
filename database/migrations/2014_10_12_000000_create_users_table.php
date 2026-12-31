@@ -15,9 +15,11 @@ return new class extends Migration
             $table->id();
             $table->string('name');
             $table->string('email')->unique();
-            $table->timestamp('email_verified_at')->nullable();
             $table->string('password');
-            $table->rememberToken();
+            $table->string('phone', 20)->nullable();
+            $table->string('rw_address', 100)->nullable();
+            $table->enum('role', ['admin', 'warga'])->default('warga');
+            $table->boolean('is_active')->default(true);
             $table->timestamps();
         });
     }
