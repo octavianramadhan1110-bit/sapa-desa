@@ -1,88 +1,90 @@
 @extends('layouts.public')
 
-@section('title', 'Info Bansos & Agenda — SAPA DESA')
+@section('title', 'Info Bansos & Agenda · sapadesa.')
 
 @section('content')
-    <section class="border-b border-line bg-surface">
-        <div class="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
-            <p class="text-xs font-semibold uppercase tracking-wider text-brand">Informasi Resmi</p>
-            <h1 class="mt-2 text-2xl font-bold tracking-tight text-civic sm:text-3xl">Info Bansos & Agenda Desa</h1>
-            <p class="mt-2 text-sm text-muted">Jadwal penyaluran bantuan sosial, pembangunan, posyandu, dan agenda kegiatan warga.</p>
+    <div class="mx-auto max-w-[1200px] px-5 pt-10">
+        <h1 class="text-2xl font-bold tracking-tight text-[var(--ink)] sm:text-3xl">
+            Info Bansos & Agenda
+        </h1>
+        <p class="mt-2 max-w-2xl text-[15px] text-[var(--muted)]">
+            Jadwal penyaluran bantuan sosial, pembangunan, posyandu, dan agenda kegiatan warga.
+        </p>
 
-            {{-- Catatan Privasi --}}
-            <div class="mt-4 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-xs text-blue-700">
-                <strong>Catatan Privasi:</strong> Demi perlindungan data pribadi warga, portal publik tidak menampilkan NIK, nomor KK, maupun daftar nama pribadi penerima bantuan sosial. Silakan cek jadwal sesi RW atau hubungi perangkat desa setempat.
+        <x-card tone="gold" padding="p-4" class="mt-5">
+            <p class="text-sm text-[var(--ink)]">
+                <strong>Catatan Privasi:</strong> Demi perlindungan data warga, portal ini tidak menampilkan NIK, nomor KK, maupun daftar nama pribadi penerima bantuan sosial.
+            </p>
+        </x-card>
+
+        <form method="GET" action="{{ route('posts.index') }}" class="mt-6 flex max-w-xl flex-col gap-2.5 sm:flex-row sm:items-end">
+            <div class="flex-1">
+                <x-input
+                    id="search-posts"
+                    name="q"
+                    label="Cari Informasi"
+                    :value="$search"
+                    placeholder="Ketik judul info, bansos, atau agenda..."
+                />
             </div>
-        </div>
-    </section>
-
-    <section class="mx-auto max-w-7xl px-4 pt-8 sm:px-6 lg:px-8">
-        {{-- Pencarian & Filter --}}
-        <form method="GET" action="{{ route('posts.index') }}" class="flex flex-col gap-3 rounded-xl border border-line bg-surface p-4 sm:flex-row sm:items-center">
-            <input
-                type="text"
-                name="q"
-                value="{{ $search }}"
-                placeholder="Cari judul info, bansos, atau agenda..."
-                class="flex-1 rounded-lg border border-line bg-canvas px-3.5 py-2 text-sm text-civic placeholder:text-slate-400 focus:border-brand focus:outline-none"
-            >
-            <select name="category" class="rounded-lg border border-line bg-canvas px-3.5 py-2 text-sm text-civic focus:border-brand focus:outline-none">
-                <option value="">Semua Kategori</option>
-                @foreach ($categories as $category)
-                    <option value="{{ $category->slug }}" {{ $categorySlug === $category->slug ? 'selected' : '' }}>
-                        {{ $category->name }}
-                    </option>
-                @endforeach
-            </select>
-            <button type="submit" class="rounded-lg bg-brand px-5 py-2 text-sm font-semibold text-white transition hover:bg-brand-hover">
+            @if ($categorySlug !== '')
+                <input type="hidden" name="category" value="{{ $categorySlug }}">
+            @endif
+            <x-button type="submit" variant="primary" class="sm:shrink-0">
                 Cari
-            </button>
+            </x-button>
         </form>
 
-        {{-- Daftar Artikel --}}
-        <div class="mt-8 grid gap-6 md:grid-cols-3">
-            @forelse ($posts as $post)
-                <article class="flex flex-col overflow-hidden rounded-xl border border-line bg-surface">
-                    @if ($post->thumbnail_path)
-                        <img src="{{ asset('storage/' . $post->thumbnail_path) }}" alt="{{ $post->title }}" class="h-44 w-full object-cover">
-                    @endif
-                    <div class="flex flex-1 flex-col p-5">
-                        <div class="flex items-center justify-between gap-2 text-xs">
-                            <span class="rounded-full border border-blue-200 bg-blue-50 px-2.5 py-0.5 font-medium text-blue-700">
-                                {{ $post->category->name ?? 'Informasi' }}
-                            </span>
-                            <span class="font-mono text-muted">{{ $post->created_at?->format('d M Y') }}</span>
-                        </div>
-                        <h2 class="mt-3 text-base font-bold tracking-tight text-civic">
-                            <a href="{{ route('posts.show', $post->slug) }}" class="hover:text-brand">{{ $post->title }}</a>
-                        </h2>
-                        <p class="mt-2 flex-1 text-sm text-muted">{{ \Illuminate\Support\Str::limit($post->excerpt, 120) }}</p>
+        <div class="mt-4 flex flex-wrap gap-2">
+            <a href="{{ route('posts.index', $search !== '' ? ['q' => $search] : []) }}" class="inline-flex h-9 items-center rounded-full border px-3.5 text-sm font-medium transition {{ $categorySlug === '' ? 'border-[var(--charcoal)] bg-[var(--charcoal)] font-semibold text-white' : 'border-[var(--line)] bg-white text-[var(--ink)] hover:bg-[var(--surface-alt)]' }}">
+                Semua
+            </a>
+            @foreach ($categories as $category)
+                <a href="{{ route('posts.index', array_filter(['category' => $category->slug, 'q' => $search])) }}" class="inline-flex h-9 items-center rounded-full border px-3.5 text-sm font-medium transition {{ $categorySlug === $category->slug ? 'border-[var(--charcoal)] bg-[var(--charcoal)] font-semibold text-white' : 'border-[var(--line)] bg-white text-[var(--ink)] hover:bg-[var(--surface-alt)]' }}">
+                    {{ $category->name }}
+                </a>
+            @endforeach
+        </div>
 
+        @if ($posts->isNotEmpty())
+            <div class="mt-8 grid gap-5 md:grid-cols-3">
+                @foreach ($posts as $post)
+                    @php
+                        $thumb = $post->thumbnail_path && is_file(public_path('storage/' . $post->thumbnail_path))
+                            ? asset('storage/' . $post->thumbnail_path)
+                            : null;
+                    @endphp
+                    <x-post-card
+                        :image="$thumb"
+                        :alt="$post->title"
+                        :meta="($post->category->name ?? 'Informasi') . ' · ' . $post->created_at?->format('d M Y')"
+                        :title="$post->title"
+                        :excerpt="\Illuminate\Support\Str::limit($post->excerpt, 110)"
+                        :href="route('posts.show', $post->slug)"
+                    >
                         @if ($post->event_date || $post->rw_session)
-                            <div class="mt-3 space-y-1 border-t border-line pt-3 text-xs text-muted">
+                            <div class="mt-3 text-xs text-[var(--muted)]">
                                 @if ($post->event_date)
-                                    <p>Jadwal: <span class="font-mono font-medium text-civic">{{ $post->event_date }}</span></p>
+                                    <span>Jadwal: {{ $post->event_date->format('d M Y') }}</span>
                                 @endif
                                 @if ($post->rw_session)
-                                    <p>Sesi: <span class="font-medium text-civic">{{ $post->rw_session }}</span></p>
+                                    <span class="block">{{ $post->rw_session }}</span>
                                 @endif
                             </div>
                         @endif
-
-                        <a href="{{ route('posts.show', $post->slug) }}" class="mt-4 text-xs font-semibold text-brand hover:text-brand-hover">
-                            Baca Detail &rarr;
-                        </a>
-                    </div>
-                </article>
-            @empty
-                <div class="col-span-full rounded-xl border border-line bg-surface p-10 text-center text-sm text-muted">
-                    Tidak ada informasi yang sesuai dengan pencarian Anda.
-                </div>
-            @endforelse
-        </div>
+                    </x-post-card>
+                @endforeach
+            </div>
+        @else
+            <div class="mt-8">
+                <x-empty-state title="Informasi tidak ditemukan" description="Tidak ada artikel atau jadwal yang cocok dengan pencarian Anda.">
+                    <x-button variant="secondary" :href="route('posts.index')">Tampilkan semua</x-button>
+                </x-empty-state>
+            </div>
+        @endif
 
         <div class="mt-8">
             {{ $posts->links() }}
         </div>
-    </section>
+    </div>
 @endsection

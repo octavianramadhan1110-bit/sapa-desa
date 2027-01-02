@@ -181,6 +181,7 @@ class DatabaseSeeder extends Seeder
                 'event_date' => '2026-06-15',
                 'location' => 'Pendopo Balai Desa Cendana Asri',
                 'rw_session' => 'Sesi 1: RW 01-03 (08.30 WIB) | Sesi 2: RW 04-06 (10.30 WIB)',
+                'thumbnail_path' => 'posts/blt-desa.jpg',
                 'status' => 'published',
             ]
         );
@@ -196,6 +197,7 @@ class DatabaseSeeder extends Seeder
                 'event_date' => '2026-06-10',
                 'location' => 'Poskesdes Dusun Krajan',
                 'rw_session' => 'Seluruh RW (08.00 - 11.30 WIB)',
+                'thumbnail_path' => 'posts/posyandu.jpg',
                 'status' => 'published',
             ]
         );
@@ -211,6 +213,7 @@ class DatabaseSeeder extends Seeder
                 'event_date' => '2026-06-05',
                 'location' => 'Dusun Melati (RW 03 - RW 04)',
                 'rw_session' => 'RW 03 & RW 04',
+                'thumbnail_path' => 'posts/drainase.jpg',
                 'status' => 'published',
             ]
         );
@@ -287,6 +290,7 @@ class DatabaseSeeder extends Seeder
                 'whatsapp_number' => '6281234560001',
                 'price_range' => 'Rp 12.000 - Rp 25.000',
                 'description' => 'Keripik singkong renyah varian balado, keju, dan original tanpa bahan pengawet.',
+                'photo_path' => 'umkms/keripik-singkong.jpg',
                 'status' => 'published',
             ]
         );
@@ -301,6 +305,7 @@ class DatabaseSeeder extends Seeder
                 'whatsapp_number' => '6281234560002',
                 'price_range' => 'Rp 35.000 - Rp 150.000',
                 'description' => 'Kerajinan besek, tampah, tudung saji, dan lampu hias anyaman bambu berkualitas.',
+                'photo_path' => 'umkms/anyaman-bambu.jpg',
                 'status' => 'published',
             ]
         );
@@ -315,6 +320,7 @@ class DatabaseSeeder extends Seeder
                 'whatsapp_number' => '6281234560003',
                 'price_range' => 'Rp 65.000 - Rp 120.000',
                 'description' => 'Madu murni hasil panen petani lebah desa, dikemas higienis dalam botol kaca.',
+                'photo_path' => 'umkms/madu-hutan.jpg',
                 'status' => 'published',
             ]
         );

@@ -5,22 +5,20 @@ module.exports = {
     extend: {
       fontFamily: {
         sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
-        mono: ['"JetBrains Mono"', 'monospace'],
       },
       colors: {
-        canvas: '#F8FAFC',
-        surface: '#FFFFFF',
-        line: '#E2E8F0',
-        civic: '#0F172A',
-        brand: {
-          DEFAULT: '#059669',
-          hover: '#047857',
-          tint: '#ECFDF5',
+        ink: '#1F1F1F',
+        charcoal: '#2C2C2C',
+        muted: '#525252',
+        gold: {
+          DEFAULT: '#E6C229',
+          hover: '#D4B01E',
         },
-        muted: '#475569',
+        mist: '#F7F7F7',
+        line: '#E5E5E5',
+        danger: '#B91C1C',
       },
     },
   },
   plugins: [],
 };
-

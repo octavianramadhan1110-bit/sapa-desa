@@ -1,40 +1,37 @@
 @extends('layouts.public')
 
-@section('title', 'Perangkat Desa — SAPA DESA')
+@section('title', 'Perangkat Desa · sapadesa.')
 
 @section('content')
-    <section class="border-b border-line bg-surface">
-        <div class="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
-            <p class="text-xs font-semibold uppercase tracking-wider text-brand">Struktur Pemerintahan</p>
-            <h1 class="mt-2 text-2xl font-bold tracking-tight text-civic sm:text-3xl">Perangkat Desa</h1>
-            <p class="mt-2 text-sm text-muted">Susunan pejabat dan pelaksana tugas pelayanan masyarakat desa.</p>
-        </div>
-    </section>
+    <div class="mx-auto max-w-[1200px] px-5 pt-10">
+        <h1 class="text-2xl font-bold tracking-tight text-[var(--ink)] sm:text-3xl">
+            Perangkat Desa
+        </h1>
+        <p class="mt-2 max-w-2xl text-[15px] text-[var(--muted)]">
+            Susunan pejabat dan pelaksana tugas pelayanan masyarakat desa.
+        </p>
 
-    <section class="mx-auto max-w-7xl px-4 pt-10 sm:px-6 lg:px-8">
-        <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            @forelse ($officials as $official)
-                <div class="overflow-hidden rounded-xl border border-line bg-surface">
-                    @if ($official->photo_path)
-                        <img src="{{ asset('storage/' . $official->photo_path) }}" alt="{{ $official->name }}" class="h-56 w-full object-cover">
-                    @else
-                        <div class="flex h-56 items-center justify-center bg-slate-100 text-2xl font-bold text-slate-400">
-                            {{ strtoupper(substr($official->name, 0, 2)) }}
-                        </div>
-                    @endif
-                    <div class="p-5">
-                        <span class="inline-block rounded-full border border-emerald-200 bg-brand-tint px-2.5 py-0.5 text-xs font-semibold text-brand">
+        @if ($officials->isNotEmpty())
+            <div class="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                @foreach ($officials as $official)
+                    <x-card tone="mist">
+                        @if ($official->photo_path && is_file(public_path('storage/' . $official->photo_path)))
+                            <div class="mb-4 aspect-[4/3] w-full overflow-hidden rounded-xl bg-white">
+                                <img src="{{ asset('storage/' . $official->photo_path) }}" alt="{{ $official->name }}" width="480" height="360" class="h-full w-full object-cover">
+                            </div>
+                        @endif
+                        <span class="inline-block rounded-full bg-[var(--gold)] px-3 py-0.5 text-xs font-semibold text-[var(--ink)]">
                             {{ $official->position }}
                         </span>
-                        <h2 class="mt-2.5 text-base font-bold tracking-tight text-civic">{{ $official->name }}</h2>
-                        <p class="mt-1 text-sm text-muted">Bidang: {{ $official->division }}</p>
-                    </div>
-                </div>
-            @empty
-                <div class="col-span-full rounded-xl border border-line bg-surface p-8 text-center text-sm text-muted">
-                    Data perangkat desa belum tersedia.
-                </div>
-            @endforelse
-        </div>
-    </section>
+                        <h2 class="mt-2.5 text-lg font-semibold text-[var(--ink)]">{{ $official->name }}</h2>
+                        <p class="mt-1 text-sm text-[var(--muted)]">Bidang: {{ $official->division }}</p>
+                    </x-card>
+                @endforeach
+            </div>
+        @else
+            <div class="mt-8">
+                <x-empty-state title="Data perangkat desa belum tersedia" description="Susunan perangkat desa akan tampil di sini setelah ditambahkan Admin." />
+            </div>
+        @endif
+    </div>
 @endsection

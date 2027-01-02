@@ -1,217 +1,306 @@
 @extends('layouts.public')
 
-@section('title', ($settings['village_name'] ?? 'Desa Cendana Asri') . ' — SAPA DESA')
+@section('title', ($settings['village_name'] ?? 'Desa Cendana Asri') . ' · sapadesa.')
 
 @section('content')
     @php
+        $villageName = $settings['village_name'] ?? 'Desa Cendana Asri';
         $ambulanceStatus = $settings['ambulance_status'] ?? 'siaga';
-        $ambulanceMeta = match ($ambulanceStatus) {
-            'siaga' => ['label' => 'Siaga', 'classes' => 'border-green-200 bg-green-50 text-green-700'],
-            'bertugas' => ['label' => 'Sedang Bertugas', 'classes' => 'border-amber-200 bg-amber-50 text-amber-700'],
-            default => ['label' => 'Tidak Tersedia', 'classes' => 'border-red-200 bg-red-50 text-red-600'],
+        $ambulanceLabel = match ($ambulanceStatus) {
+            'siaga' => 'Siaga 24 Jam',
+            'bertugas' => 'Sedang Bertugas',
+            default => 'Tidak Tersedia',
         };
+        $emergencyPhone = $settings['emergency_phone'] ?? '';
+
+        $heroPhotoUrl = is_file(public_path('images/hero.jpg'))
+            ? asset('images/hero.jpg')
+            : (!empty($settings['hero_image_path']) && is_file(public_path('storage/' . $settings['hero_image_path']))
+                ? asset('storage/' . $settings['hero_image_path'])
+                : null);
+
+        $visibleGalleries = $latestGalleries
+            ->filter(fn ($g) => !empty($g->image_path) && is_file(public_path('storage/' . $g->image_path)))
+            ->values();
     @endphp
 
-    {{-- Split Hero Dinamis --}}
-    <section class="border-b border-line bg-surface">
-        <div class="mx-auto grid max-w-7xl items-center gap-10 px-4 py-12 sm:px-6 lg:grid-cols-12 lg:px-8 lg:py-16">
-            <div class="lg:col-span-7">
-                <span class="inline-flex items-center rounded-full border border-emerald-200 bg-brand-tint px-3 py-1 text-xs font-semibold text-brand">
-                    Portal Resmi {{ $settings['village_name'] ?? 'Desa Cendana Asri' }}
-                </span>
-                <h1 class="mt-4 text-3xl font-bold tracking-tight text-civic sm:text-4xl lg:text-5xl">
-                    {{ $settings['hero_headline'] ?? 'Pelayanan Publik Desa yang Cepat, Terbuka, dan Terpercaya.' }}
-                </h1>
-                <p class="mt-4 max-w-2xl text-base leading-relaxed text-muted">
-                    {{ $settings['hero_subtitle'] ?? 'Akses informasi bansos, transparansi APBDes, pengajuan surat pengantar online, aduan warga, dan layanan ambulans desa dalam satu portal terpadu.' }}
-                </p>
-                <div class="mt-7 flex flex-wrap gap-3">
-                    <a href="{{ url('/layanan-surat') }}" class="rounded-lg bg-brand px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-hover">
-                        Ajukan Surat Online
-                    </a>
-                    <a href="{{ url('/aduan') }}" class="rounded-lg border border-line bg-surface px-5 py-2.5 text-sm font-semibold text-civic transition hover:bg-slate-50">
-                        Sampaikan Aduan
-                    </a>
-                </div>
-            </div>
+    {{-- Hero Full-Width + 4 Strip Aksi Gelap --}}
+    <section class="relative overflow-hidden bg-[var(--ink)] text-white">
+        <svg aria-hidden="true" viewBox="0 0 1200 600" preserveAspectRatio="xMidYMid slice" class="absolute inset-0 h-full w-full">
+            <rect width="1200" height="600" fill="#BFE0E6"/>
+            <circle cx="930" cy="140" r="55" fill="#F8DC8A"/>
+            <path d="M150 420L470 110L640 270L800 160L1150 420Z" fill="#7FA8A0"/>
+            <path d="M0 340Q300 250 650 340T1200 300V600H0Z" fill="#6E9F64"/>
+            <path d="M0 420Q350 340 700 430T1200 400V600H0Z" fill="#A5C466"/>
+            <path d="M0 500Q400 430 800 510T1200 480V600H0Z" fill="#4F8450"/>
+        </svg>
 
-            <div class="lg:col-span-5">
-                <div class="overflow-hidden rounded-xl border border-line bg-canvas">
-                    @if (!empty($settings['hero_image_path']))
-                        <img src="{{ asset('storage/' . $settings['hero_image_path']) }}" alt="Balai {{ $settings['village_name'] ?? 'Desa Cendana Asri' }}" class="h-72 w-full object-cover sm:h-80">
-                    @else
-                        <div class="flex h-72 flex-col items-center justify-center bg-civic p-8 text-center text-white sm:h-80">
-                            <p class="font-mono text-xs uppercase tracking-widest text-emerald-400">Pemerintah Desa</p>
-                            <p class="mt-2 text-xl font-bold tracking-tight">{{ $settings['village_name'] ?? 'Desa Cendana Asri' }}</p>
-                            <p class="mt-2 text-xs text-slate-300">{{ $settings['address'] ?? 'Kecamatan Mandiri' }}</p>
+        @if ($heroPhotoUrl)
+            <img
+                src="{{ $heroPhotoUrl }}"
+                alt="Suasana {{ $villageName }}"
+                width="1600"
+                height="560"
+                fetchpriority="high"
+                class="absolute inset-0 h-full w-full object-cover"
+            >
+        @endif
+
+        <div class="absolute inset-0 bg-gradient-to-r from-[#1F1F1F]/90 via-[#1F1F1F]/70 to-[#1F1F1F]/30" aria-hidden="true"></div>
+
+        <div class="relative mx-auto max-w-[1200px] px-5 pt-14 pb-10 sm:pt-20 sm:pb-12">
+                <div class="max-w-xl">
+                    <p class="text-sm font-semibold text-[var(--gold)]">
+                        {{ $villageName }} · Kecamatan Mandiri
+                    </p>
+                    <h1 class="mt-2 text-[30px] font-bold leading-[1.15] tracking-tight text-white sm:text-[38px] lg:text-[42px]">
+                        Ada masalah di desa? Lapor di sini.
+                    </h1>
+                    @if (!empty($settings['hero_subtitle']))
+                        <p class="mt-3 text-[15px] leading-relaxed text-white/85 sm:text-base">
+                            {{ $settings['hero_subtitle'] }}
+                        </p>
+                    @endif
+
+                    <div class="mt-6 flex flex-wrap items-center gap-2.5">
+                        <x-button variant="gold" :href="route('complaints.index')">
+                            Lapor Masalah
+                        </x-button>
+                        <x-button variant="glass" :href="route('posts.index')">
+                            Lihat Info Desa
+                        </x-button>
+                    </div>
+                </div>
+
+                {{-- 4 Strip Aksi Gelap di Bawah Hero --}}
+                <div class="mt-10 grid grid-cols-1 divide-y divide-white/15 rounded-2xl bg-[#1F1F1F]/85 sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x">
+                    <a href="{{ route('ambulance.index') }}" class="flex items-center gap-3.5 px-5 py-4 transition hover:bg-white/5">
+                        <span class="text-lg font-bold text-[var(--gold)]">01</span>
+                        <div>
+                            <p class="text-sm font-semibold text-white">Ambulans Desa</p>
+                            <p class="text-xs text-white/75">{{ $ambulanceLabel }}{{ $emergencyPhone ? ' · ' . $emergencyPhone : '' }}</p>
                         </div>
-                    @endif
-                </div>
-            </div>
-        </div>
-    </section>
+                    </a>
 
-    {{-- 4-Card Bento Grid --}}
-    <section class="mx-auto max-w-7xl px-4 pt-10 sm:px-6 lg:px-8">
-        <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {{-- Kartu 1: Status Ambulans --}}
-            <div class="rounded-xl border border-line bg-surface p-5">
-                <div class="flex items-center justify-between">
-                    <span class="text-xs font-semibold uppercase tracking-wider text-muted">Ambulans Desa</span>
-                    <span class="rounded-full border px-2.5 py-0.5 text-xs font-semibold {{ $ambulanceMeta['classes'] }}">
-                        {{ $ambulanceMeta['label'] }}
-                    </span>
-                </div>
-                <p class="mt-3 font-mono text-lg font-semibold text-civic">
-                    {{ $settings['emergency_phone'] ?? '0811-2345-6789' }}
-                </p>
-                <p class="mt-1 text-xs text-muted">Petugas: {{ $settings['driver_name'] ?? 'Tim Siaga' }}</p>
-                <a href="{{ url('/ambulans') }}" class="mt-4 inline-block text-xs font-semibold text-brand hover:text-brand-hover">
-                    Lihat Jalur Darurat &rarr;
-                </a>
-            </div>
-
-            {{-- Kartu 2: Ringkasan APBDes --}}
-            <div class="rounded-xl border border-line bg-surface p-5">
-                <div class="flex items-center justify-between">
-                    <span class="text-xs font-semibold uppercase tracking-wider text-muted">APBDes {{ $latestYear }}</span>
-                    <span class="font-mono text-xs font-semibold text-brand">{{ $budgetPercent }}%</span>
-                </div>
-                <p class="mt-3 font-mono text-lg font-semibold text-civic">
-                    Rp {{ number_format($totalExpenseRealized, 0, ',', '.') }}
-                </p>
-                <div class="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-slate-100">
-                    <div class="h-full rounded-full bg-brand" style="width: {{ min($budgetPercent, 100) }}%"></div>
-                </div>
-                <a href="{{ route('apbdes') }}" class="mt-4 inline-block text-xs font-semibold text-brand hover:text-brand-hover">
-                    Rincian Transparansi &rarr;
-                </a>
-            </div>
-
-            {{-- Kartu 3: Statistik Aduan --}}
-            <div class="rounded-xl border border-line bg-surface p-5">
-                <span class="text-xs font-semibold uppercase tracking-wider text-muted">Aduan Warga</span>
-                <p class="mt-3 font-mono text-2xl font-bold text-civic">
-                    {{ $resolvedComplaints }}<span class="text-sm font-normal text-muted"> / {{ $totalComplaints }}</span>
-                </p>
-                <p class="mt-1 text-xs text-muted">Laporan selesai ditindaklanjuti</p>
-                <a href="{{ url('/aduan') }}" class="mt-4 inline-block text-xs font-semibold text-brand hover:text-brand-hover">
-                    Pantau Rekap Aduan &rarr;
-                </a>
-            </div>
-
-            {{-- Kartu 4: Layanan Surat --}}
-            <div class="rounded-xl border border-line bg-surface p-5">
-                <span class="text-xs font-semibold uppercase tracking-wider text-muted">Layanan Surat</span>
-                <p class="mt-3 font-mono text-2xl font-bold text-civic">{{ $publishedServicesCount }}</p>
-                <p class="mt-1 text-xs text-muted">Jenis surat pengantar tersedia online</p>
-                <a href="{{ url('/layanan-surat') }}" class="mt-4 inline-block text-xs font-semibold text-brand hover:text-brand-hover">
-                    Cek Persyaratan &rarr;
-                </a>
-            </div>
-        </div>
-    </section>
-
-    {{-- 3 Kartu Info & Bansos Terbaru --}}
-    <section class="mx-auto max-w-7xl px-4 pt-14 sm:px-6 lg:px-8">
-        <div class="flex items-end justify-between gap-4">
-            <div>
-                <h2 class="text-xl font-bold tracking-tight text-civic sm:text-2xl">Info Bansos & Agenda Terbaru</h2>
-                <p class="mt-1 text-sm text-muted">Pengumuman resmi desa, jadwal penyaluran, dan kegiatan warga.</p>
-            </div>
-            <a href="{{ route('posts.index') }}" class="text-sm font-semibold text-brand hover:text-brand-hover">Semua Info &rarr;</a>
-        </div>
-
-        <div class="mt-6 grid gap-6 md:grid-cols-3">
-            @forelse ($latestPosts as $post)
-                <article class="flex flex-col overflow-hidden rounded-xl border border-line bg-surface">
-                    @if ($post->thumbnail_path)
-                        <img src="{{ asset('storage/' . $post->thumbnail_path) }}" alt="{{ $post->title }}" class="h-44 w-full object-cover">
-                    @endif
-                    <div class="flex flex-1 flex-col p-5">
-                        <div class="flex items-center justify-between gap-2 text-xs">
-                            <span class="rounded-full border border-blue-200 bg-blue-50 px-2.5 py-0.5 font-medium text-blue-700">
-                                {{ $post->category->name ?? 'Informasi' }}
-                            </span>
-                            <span class="font-mono text-muted">{{ $post->created_at?->format('d M Y') }}</span>
+                    <a href="{{ route('complaints.index') }}" class="flex items-center gap-3.5 px-5 py-4 transition hover:bg-white/5">
+                        <span class="text-lg font-bold text-[var(--gold)]">02</span>
+                        <div>
+                            <p class="text-sm font-semibold text-white">Aduan Warga</p>
+                            <p class="text-xs text-white/75">Laporkan kerusakan & darurat</p>
                         </div>
-                        <h3 class="mt-3 text-base font-bold tracking-tight text-civic">
-                            <a href="{{ route('posts.show', $post->slug) }}" class="hover:text-brand">{{ $post->title }}</a>
-                        </h3>
-                        <p class="mt-2 flex-1 text-sm text-muted">{{ \Illuminate\Support\Str::limit($post->excerpt, 110) }}</p>
-                        <a href="{{ route('posts.show', $post->slug) }}" class="mt-4 text-xs font-semibold text-brand hover:text-brand-hover">
-                            Baca Selengkapnya &rarr;
-                        </a>
-                    </div>
-                </article>
-            @empty
-                <div class="col-span-full rounded-xl border border-line bg-surface p-8 text-center text-sm text-muted">
-                    Belum ada informasi atau agenda yang diterbitkan.
+                    </a>
+
+                    <a href="{{ route('posts.index') }}" class="flex items-center gap-3.5 px-5 py-4 transition hover:bg-white/5">
+                        <span class="text-lg font-bold text-[var(--gold)]">03</span>
+                        <div>
+                            <p class="text-sm font-semibold text-white">Jadwal BLT</p>
+                            <p class="text-xs text-white/75">Cek sesi RW & info bansos</p>
+                        </div>
+                    </a>
+
+                    <a href="{{ route('letters.index') }}" class="flex items-center gap-3.5 px-5 py-4 transition hover:bg-white/5">
+                        <span class="text-lg font-bold text-[var(--gold)]">04</span>
+                        <div>
+                            <p class="text-sm font-semibold text-white">Surat Pengantar</p>
+                            <p class="text-xs text-white/75">Ajukan tanpa bolak-balik</p>
+                        </div>
+                    </a>
                 </div>
-            @endforelse
+            </div>
+    </section>
+
+    {{-- Kabar Terbaru --}}
+    <section class="bg-white py-12">
+        <div class="mx-auto max-w-[1200px] px-5">
+            <div class="flex flex-wrap items-end justify-between gap-4">
+                <div>
+                    <h2 class="text-2xl font-bold tracking-tight text-[var(--ink)]">Kabar Terbaru</h2>
+                    <p class="mt-1 text-[15px] text-[var(--muted)]">
+                        Pengumuman resmi, jadwal penyaluran bantuan, dan agenda {{ $villageName }}.
+                    </p>
+                </div>
+                <x-button variant="secondary" :href="route('posts.index')">
+                    Semua Informasi
+                </x-button>
+            </div>
+
+            @if ($latestPosts->isNotEmpty())
+                <div class="mt-6 grid gap-5 md:grid-cols-3">
+                    @foreach ($latestPosts as $post)
+                        @php
+                            $thumb = $post->thumbnail_path && is_file(public_path('storage/' . $post->thumbnail_path))
+                                ? asset('storage/' . $post->thumbnail_path)
+                                : $heroPhotoUrl;
+                        @endphp
+                        <x-post-card
+                            :image="$thumb"
+                            :alt="$post->title"
+                            :meta="($post->category->name ?? 'Informasi') . ' · ' . $post->created_at?->format('d M Y')"
+                            :title="$post->title"
+                            :excerpt="\Illuminate\Support\Str::limit($post->excerpt, 100)"
+                            :href="route('posts.show', $post->slug)"
+                        />
+                    @endforeach
+                </div>
+            @else
+                <div class="mt-6">
+                    <x-empty-state title="Belum ada kabar terbaru" description="Informasi dan agenda desa akan tampil di sini setelah diterbitkan." />
+                </div>
+            @endif
         </div>
     </section>
 
-    {{-- 3 Kartu UMKM Unggulan --}}
-    <section class="mx-auto max-w-7xl px-4 pt-14 sm:px-6 lg:px-8">
-        <div class="flex items-end justify-between gap-4">
-            <div>
-                <h2 class="text-xl font-bold tracking-tight text-civic sm:text-2xl">Direktori UMKM Warga</h2>
-                <p class="mt-1 text-sm text-muted">Dukung produk dan usaha lokal warga {{ $settings['village_name'] ?? 'Desa Cendana Asri' }}.</p>
-            </div>
-            <a href="{{ route('umkms.index') }}" class="text-sm font-semibold text-brand hover:text-brand-hover">Lihat Semua UMKM &rarr;</a>
-        </div>
-
-        <div class="mt-6 grid gap-6 md:grid-cols-3">
-            @forelse ($featuredUmkms as $umkm)
-                <div class="flex flex-col overflow-hidden rounded-xl border border-line bg-surface">
-                    @if ($umkm->photo_path)
-                        <img src="{{ asset('storage/' . $umkm->photo_path) }}" alt="{{ $umkm->business_name }}" class="h-44 w-full object-cover">
+    {{-- Tentang Desa --}}
+    <section class="border-y border-[var(--line)] bg-[var(--surface-alt)] py-12">
+        <div class="mx-auto max-w-[1200px] px-5">
+            <div class="grid items-center gap-8 lg:grid-cols-2 lg:gap-12">
+                <div>
+                    <h2 class="text-2xl font-bold tracking-tight text-[var(--ink)]">
+                        Mengenal {{ $villageName }}
+                    </h2>
+                    @if (!empty($settings['history']))
+                        <p class="mt-3 text-[15px] leading-relaxed text-[var(--muted)]">
+                            {{ \Illuminate\Support\Str::limit($settings['history'], 240) }}
+                        </p>
                     @endif
-                    <div class="flex flex-1 flex-col p-5">
-                        <span class="w-fit rounded-full border border-line bg-canvas px-2.5 py-0.5 text-xs font-medium text-muted">
-                            {{ $umkm->category->name ?? 'UMKM' }}
-                        </span>
-                        <h3 class="mt-3 text-base font-bold tracking-tight text-civic">{{ $umkm->business_name }}</h3>
-                        <p class="mt-1 text-xs text-muted">{{ $umkm->owner_name }} · {{ $umkm->dusun_address }}</p>
-                        <p class="mt-2 font-mono text-sm font-semibold text-brand">{{ $umkm->price_range }}</p>
-                        <a href="https://wa.me/{{ preg_replace('/[^0-9]/', '', $umkm->whatsapp_number) }}" target="_blank" rel="noopener noreferrer" class="mt-4 inline-flex items-center justify-center rounded-lg bg-brand px-4 py-2 text-xs font-semibold text-white transition hover:bg-brand-hover">
-                            Hubungi via WhatsApp
-                        </a>
+                    <div class="mt-5 flex flex-wrap gap-2.5">
+                        <x-button variant="primary" :href="route('profile')">
+                            Profil Desa
+                        </x-button>
+                        <x-button variant="secondary" :href="route('apbdes')">
+                            Transparansi APBDes
+                        </x-button>
                     </div>
                 </div>
-            @empty
-                <div class="col-span-full rounded-xl border border-line bg-surface p-8 text-center text-sm text-muted">
-                    Belum ada data UMKM warga yang diterbitkan.
-                </div>
-            @endforelse
-        </div>
-    </section>
 
-    {{-- Cuplikan Galeri --}}
-    <section class="mx-auto max-w-7xl px-4 pt-14 sm:px-6 lg:px-8">
-        <div class="flex items-end justify-between gap-4">
-            <div>
-                <h2 class="text-xl font-bold tracking-tight text-civic sm:text-2xl">Galeri & Bukti Pengerjaan</h2>
-                <p class="mt-1 text-sm text-muted">Dokumentasi kegiatan desa dan progres pembangunan.</p>
+                @if ($heroPhotoUrl || $visibleGalleries->isNotEmpty())
+                    <div class="aspect-[4/3] overflow-hidden rounded-2xl border border-[var(--line)] bg-white">
+                        <img
+                            src="{{ $visibleGalleries->first() ? asset('storage/' . $visibleGalleries->first()->image_path) : $heroPhotoUrl }}"
+                            alt="Potret {{ $villageName }}"
+                            width="640"
+                            height="480"
+                            class="h-full w-full object-cover"
+                        >
+                    </div>
+                @else
+                    <div class="rounded-2xl border border-[var(--line)] bg-white p-6">
+                        <p class="text-xs font-semibold uppercase tracking-wider text-[var(--muted)]">Visi Desa</p>
+                        @if (!empty($settings['vision']))
+                            <p class="mt-2 text-lg font-semibold leading-snug text-[var(--ink)]">{{ $settings['vision'] }}</p>
+                        @endif
+                        @if (!empty($settings['address']))
+                            <p class="mt-3 text-sm text-[var(--muted)]">{{ $settings['address'] }}</p>
+                        @endif
+                    </div>
+                @endif
             </div>
-            <a href="{{ route('galleries.index') }}" class="text-sm font-semibold text-brand hover:text-brand-hover">Lihat Galeri &rarr;</a>
-        </div>
-
-        <div class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            @forelse ($latestGalleries as $gallery)
-                <a href="{{ route('galleries.index') }}" class="group overflow-hidden rounded-xl border border-line bg-surface">
-                    <img src="{{ asset('storage/' . $gallery->image_path) }}" alt="{{ $gallery->title }}" class="h-44 w-full object-cover transition duration-300 group-hover:scale-105">
-                    <div class="p-3.5">
-                        <p class="text-[11px] font-semibold text-brand">{{ $gallery->category->name ?? 'Galeri' }}</p>
-                        <p class="mt-0.5 truncate text-sm font-semibold text-civic">{{ $gallery->title }}</p>
-                    </div>
-                </a>
-            @empty
-                <div class="col-span-full rounded-xl border border-line bg-surface p-8 text-center text-sm text-muted">
-                    Belum ada foto galeri yang diterbitkan.
-                </div>
-            @endforelse
         </div>
     </section>
+
+    {{-- UMKM Warga --}}
+    @if ($featuredUmkms->isNotEmpty())
+        <section class="bg-white py-12">
+            <div class="mx-auto max-w-[1200px] px-5">
+                <div class="flex flex-wrap items-end justify-between gap-4">
+                    <div>
+                        <h2 class="text-2xl font-bold tracking-tight text-[var(--ink)]">UMKM Warga</h2>
+                        <p class="mt-1 text-[15px] text-[var(--muted)]">Produk dan jasa usaha mikro warga desa.</p>
+                    </div>
+                    <x-button variant="secondary" :href="route('umkms.index')">
+                        Semua UMKM
+                    </x-button>
+                </div>
+
+                <div class="mt-6 grid gap-5 md:grid-cols-3">
+                    @foreach ($featuredUmkms as $umkm)
+                        <x-card tone="surface" padding="p-0 overflow-hidden flex flex-col justify-between">
+                            <div>
+                                @if ($umkm->photo_path && is_file(public_path('storage/' . $umkm->photo_path)))
+                                    <div class="aspect-[4/3] w-full overflow-hidden bg-[var(--surface-alt)]">
+                                        <img src="{{ asset('storage/' . $umkm->photo_path) }}" alt="{{ $umkm->business_name }}" width="640" height="480" class="h-full w-full object-cover">
+                                    </div>
+                                @endif
+                                <div class="p-5 pb-0">
+                                    <small class="text-xs font-semibold uppercase tracking-wide text-[var(--muted)]">{{ $umkm->category->name ?? 'UMKM' }}</small>
+                                    <h3 class="mt-1.5 text-lg font-semibold text-[var(--ink)]">{{ $umkm->business_name }}</h3>
+                                    <p class="mt-1 text-sm text-[var(--muted)]">{{ $umkm->owner_name }} · {{ $umkm->dusun_address }}</p>
+                                    <p class="mt-2.5 text-base font-bold text-[var(--ink)]">{{ $umkm->price_range }}</p>
+                                </div>
+                            </div>
+                            <div class="p-5 pt-4">
+                                <x-button
+                                    variant="primary"
+                                    :href="'https://wa.me/' . preg_replace('/[^0-9]/', '', $umkm->whatsapp_number)"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                >
+                                    Hubungi via WhatsApp
+                                </x-button>
+                            </div>
+                        </x-card>
+                    @endforeach
+                </div>
+            </div>
+        </section>
+    @endif
+
+    {{-- Galeri --}}
+    <section class="border-t border-[var(--line)] bg-white py-12">
+        <div class="mx-auto max-w-[1200px] px-5">
+            <div class="flex flex-wrap items-end justify-between gap-4">
+                <div>
+                    <h2 class="text-2xl font-bold tracking-tight text-[var(--ink)]">Galeri & Bukti Pengerjaan</h2>
+                    <p class="mt-1 text-[15px] text-[var(--muted)]">Dokumentasi kegiatan desa dan pembangunan.</p>
+                </div>
+                <x-button variant="secondary" :href="route('galleries.index')">
+                    Lihat Galeri
+                </x-button>
+            </div>
+
+            @if ($visibleGalleries->isNotEmpty())
+                <div class="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+                    @foreach ($visibleGalleries as $gallery)
+                        <x-post-card
+                            :image="asset('storage/' . $gallery->image_path)"
+                            :alt="$gallery->title"
+                            :meta="$gallery->category->name ?? 'Galeri'"
+                            :title="$gallery->title"
+                            :href="route('galleries.index')"
+                        />
+                    @endforeach
+                </div>
+            @else
+                <div class="mt-6">
+                    <x-empty-state title="Belum ada foto galeri yang terunggah" description="Foto kegiatan desa dan bukti pengerjaan akan tampil di sini setelah file gambar diunggah." />
+                </div>
+            @endif
+        </div>
+    </section>
+
+    {{-- Opsi 3A: Pita Gelap Ajakan Daftar Akun Warga (Tampil Khusus Tamu) --}}
+    @if (!session()->has('user_id'))
+        <section class="mx-auto max-w-[1200px] px-5 pt-10">
+            <div class="flex flex-col items-start justify-between gap-6 rounded-2xl bg-[var(--ink)] p-7 text-white sm:p-10 md:flex-row md:items-center">
+                <div class="max-w-xl">
+                    <p class="text-xs font-semibold uppercase tracking-wider text-[var(--gold)]">Layanan Mandiri Warga</p>
+                    <h2 class="mt-2 text-2xl font-bold tracking-tight text-white">
+                        Belum punya akun warga? Daftar sekali untuk urus surat & pantau aduan dari HP.
+                    </h2>
+                    <p class="mt-2 text-sm text-white/75">
+                        Gratis, cepat, dan seluruh status permohonan Anda tercatat rapi di halaman Aktivitas Saya.
+                    </p>
+                </div>
+
+                <div class="flex flex-wrap gap-2.5">
+                    <x-button variant="gold" :href="route('register')">
+                        Daftar Akun Warga
+                    </x-button>
+                    <x-button variant="glass" :href="route('login')">
+                        Masuk
+                    </x-button>
+                </div>
+            </div>
+        </section>
+    @endif
 @endsection

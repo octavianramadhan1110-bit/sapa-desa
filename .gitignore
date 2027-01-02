@@ -16,6 +16,12 @@ yarn-error.log
 /.fleet
 /.idea
 /.vscode
-
-*.md
-!README.md
+AGENTS.md
+PRD.md
+DESIGN_GUIDE.md
+SITEMAP.md
+TECHNICAL_DOC.md
+DATABASE_AND_ROUTES.md
+TASK_LIST.md
+docs/
+.agents/

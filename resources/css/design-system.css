@@ -1,0 +1,61 @@
+:root {
+    --surface: #FFFFFF;
+    --surface-alt: #F7F7F7;
+    --ink: #1F1F1F;
+    --charcoal: #2C2C2C;
+    --muted: #525252;
+    --gold: #E6C229;
+    --gold-hover: #D4B01E;
+    --line: #E5E5E5;
+    --danger: #B91C1C;
+    --danger-bg: #FEF2F2;
+    --success: #15803D;
+    --success-bg: #F0FDF4;
+    --warn: #92400E;
+    --warn-bg: #FEF3C7;
+
+    --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+    --text-body: 1rem;      /* 16px */
+    --text-table: 1rem;     /* 16px */
+}
+
+@layer base {
+    html {
+        font-family: var(--font-sans);
+        background-color: var(--surface);
+        color: var(--ink);
+    }
+
+    body {
+        font-size: var(--text-body);
+        line-height: 1.65;
+        background-color: var(--surface);
+        color: var(--ink);
+    }
+
+    a[href],
+    button:not(:disabled),
+    summary,
+    select:not(:disabled),
+    label[for],
+    input[type="checkbox"]:not(:disabled),
+    input[type="radio"]:not(:disabled) {
+        cursor: pointer;
+    }
+
+    button:disabled,
+    select:disabled {
+        cursor: not-allowed;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+            animation-duration: 0.01ms !important;
+            animation-iteration-count: 1 !important;
+            transition-duration: 0.01ms !important;
+            scroll-behavior: auto !important;
+        }
+    }
+}
